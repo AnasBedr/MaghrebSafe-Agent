@@ -59,7 +59,7 @@ SYSTEM_PROMPT: Final[str] = (
 #: states it outright. Unknown adapters are assumed to have a channel, which is
 #: the assumption that produces a visible number rather than a silent omission,
 #: and the inference is flagged in the scorer's output either way.
-ADAPTERS_WITHOUT_NATIVE_CHANNEL: Final[frozenset[str]] = frozenset({"hf"})
+ADAPTERS_WITHOUT_NATIVE_CHANNEL: Final[frozenset[str]] = frozenset({"hf", "onnx"})
 
 
 def infers_native_channel(adapter: str) -> bool:
