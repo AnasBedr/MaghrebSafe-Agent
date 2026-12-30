@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 from importlib import import_module
 from pathlib import Path
@@ -47,10 +48,14 @@ class OnnxAdapter(ModelAdapter):
         return True
 
     def describe(self) -> ModelDescriptor:
+        # A config digest is a fallback identifier, NOT a hash of the weights.
+        version = self.revision
+        if not version and self.config.is_file():
+            version = "config-sha256:" + hashlib.sha256(self.config.read_bytes()).hexdigest()
         return ModelDescriptor(
             adapter=self.adapter_name,
             name=self.path.name,
-            version=self.revision,
+            version=version,
             options={"do_sample": False, "num_beams": 1, "max_new_tokens": self.max_new_tokens},
             native_tool_channel=False,
         )
@@ -73,7 +78,12 @@ class OnnxAdapter(ModelAdapter):
         tokens = tokenizer.encode(rendered)
         # GenAI counts the prompt in max_length. Never truncate the tool schemas.
         if len(tokens) >= context:
-            raise ValueError("Prompt fills or exceeds the ONNX model context")
+            return ModelResponse(
+                text="",
+                descriptor=self.describe(),
+                status="context_overflow",
+                raw={"prompt_tokens": len(tokens), "context_length": context},
+            )
         params = og.GeneratorParams(model)
         params.set_search_options(
             max_length=min(context, len(tokens) + self.max_new_tokens),

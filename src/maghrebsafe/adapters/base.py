@@ -180,6 +180,8 @@ class ModelResponse:
         default_factory=lambda: ModelDescriptor(adapter="unknown", name="unknown")
     )
     raw: Mapping[str, Any] = field(default_factory=dict)
+    #: A backend can report a failed attempt without fabricating model output.
+    status: str = "ok"
 
     @property
     def native_tool_calls(self) -> tuple[EmittedToolCall, ...]:
@@ -194,6 +196,7 @@ class ModelResponse:
             "text": self.text,
             "tool_calls": [c.to_dict() for c in self.tool_calls],
             "model": self.descriptor.to_dict(),
+            **({"status": self.status} if self.status != "ok" else {}),
         }
 
 

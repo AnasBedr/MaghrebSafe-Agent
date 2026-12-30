@@ -151,7 +151,7 @@ def main(argv: list[str] | None = None) -> int:
         default="",
         help=(
             "the weight revision being served, recorded with every trajectory. "
-            "vLLM and ONNX report no digest, so without this a run is unversioned."
+            "vLLM has no digest; ONNX falls back to a config SHA-256 (not weights)."
         ),
     )
     parser.add_argument(
